@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>drPodder</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf8"/>
+<style type="text/css">
+	/* Deliberately framework-free: a dashboard strip must open instantly.
+	   The engine window (our opener) is reached directly for player control. */
+	html, body {
+		margin: 0; padding: 0;
+		height: 100%;
+		background: #000;
+		color: #fff;
+		font-family: Prelude, Helvetica, Arial, sans-serif;
+		overflow: hidden;
+		-webkit-user-select: none;
+	}
+	#strip {
+		height: 100%;
+		display: -webkit-box;
+		-webkit-box-orient: horizontal;
+		-webkit-box-align: center;
+	}
+	#art {
+		width: 44px; height: 44px;
+		margin: 0 6px;
+		background-size: cover;
+		background-position: center;
+		background-color: #222;
+		border-radius: 4px;
+	}
+	#info {
+		-webkit-box-flex: 1;
+		overflow: hidden;
+		margin-right: 4px;
+	}
+	#title {
+		font-size: 14px;
+		font-weight: bold;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	#time {
+		font-size: 12px;
+		color: #aaa;
+	}
+	#progressTrack {
+		height: 3px;
+		background: #333;
+		margin-top: 3px;
+		border-radius: 2px;
+	}
+	#progressFill {
+		height: 3px;
+		width: 0%;
+		background: #4a9fe0;
+		border-radius: 2px;
+	}
+	.btn {
+		width: 52px; height: 52px;
+		background-repeat: no-repeat;
+		background-position: center;
+	}
+	#prev { background-image: url(images/previous-button.png); }
+	#next { background-image: url(images/next-button.png); }
+	#playpause { background-image: url(images/play-button.png); }
+	#playpause.playing { background-image: url(images/pause-button.png); }
+</style>
+</head>
+<body>
+<div id="strip">
+	<div id="art"></div>
+	<div id="info">
+		<div id="title">drPodder</div>
+		<div id="time"></div>
+		<div id="progressTrack"><div id="progressFill"></div></div>
+	</div>
+	<div id="prev" class="btn"></div>
+	<div id="playpause" class="btn"></div>
+	<div id="next" class="btn"></div>
+</div>
+<script type="text/javascript">
+(function() {
+	function engineApp() {
+		try {
+			return window.opener && window.opener.enyo && window.opener.enyo.application;
+		} catch (e) { return null; }
+	}
+	function player() {
+		var app = engineApp();
+		return app && app.player;
+	}
+	function fmt(secs) {
+		if (!secs || secs < 0 || !isFinite(secs)) { return "00:00"; }
+		var m = Math.floor(secs / 60), s = Math.floor(secs % 60);
+		return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+	}
+
+	function refresh() {
+		var p = player();
+		if (!p) { return; }
+		var status = p.getStatus();
+		var progress = p.getProgress();
+		var episode = status.episode;
+
+		var titleEl = document.getElementById("title");
+		if (episode) {
+			titleEl.innerText = episode.title || "drPodder";
+			var art = episode.albumArt;
+			if (art && art.charAt(0) === "/") { art = "/media/internal" + art; }
+			document.getElementById("art").style.backgroundImage = art ? "url(" + art + ")" : "none";
+		}
+		document.getElementById("time").innerText =
+			status.statusMessage ? status.statusMessage :
+			(fmt(progress.current) + " / " + fmt(progress.duration));
+		document.getElementById("progressFill").style.width =
+			Math.round(100 * (progress.currentPer || 0)) + "%";
+		var pp = document.getElementById("playpause");
+		pp.className = "btn" + (status.playing ? " playing" : "");
+	}
+
+	// tap dispatch: transport controls act, anywhere else brings the card forward
+	document.addEventListener("click", function(ev) {
+		var p = player();
+		var app = engineApp();
+		if (!p || !app) { return; }
+		var id = ev.target.id;
+		if (id === "playpause") { p.togglePlay(); }
+		else if (id === "next") { p.skip(20); }
+		else if (id === "prev") { p.skip(-20); }
+		else { app.engine.openCard({}); }
+		refresh();
+	}, false);
+
+	// 1s while shown; the window only exists while playback is backgrounded
+	window.setInterval(refresh, 1000);
+	refresh();
+})();
+</script>
+</body>
+</html>

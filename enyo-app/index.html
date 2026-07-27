@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>drPodder Engine</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf8"/>
+	<!-- Hidden engine window (noWindow: true). Owns the audio element, models,
+	     downloads, alarms, and opens the card/dashboard windows. No UI here. -->
+	<script src="enyo/enyo.js" type="text/javascript"></script>
+</head>
+<body>
+<script type="text/javascript">
+	enyo.application.drPodderEngine = new DrPodder.Engine();
+</script>
+</body>
+</html>

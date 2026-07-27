@@ -1,0 +1,15 @@
+{
+	"id": "com.drnull.drpodder",
+	"version": "2.0.0",
+	"vendor": "codepoet",
+	"vendorurl": "http://www.webosarchive.org/drpodder",
+	"type": "web",
+	"main": "index.html",
+	"title": "drPodder Redux",
+	"icon": "icon.png",
+	"miniicon": "miniicon.png",
+	"noWindow": true,
+	"uiRevision": 2,
+	"noDeprecatedStyles": true,
+	"tapToShareSupported": true
+}
